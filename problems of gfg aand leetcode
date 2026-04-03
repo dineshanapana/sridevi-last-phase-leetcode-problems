@@ -1,0 +1,957 @@
+Directed Graph Cycle: Directed Graph Cycle | Practice | GeeksforGeeks (DFS)
+class Solution:
+    def isCyclic(self, V, edges):
+        adj = [[] for _ in range(V)]
+        for u, v in edges:
+            adj[u].append(v)
+        visited = [False] * V
+        path = [False] * V   
+        def dfs(node):
+            visited[node] = True
+            path[node] = True
+            for nei in adj[node]:
+                if not visited[nei]:
+                    if dfs(nei):
+                        return True
+                elif path[nei]:   
+                    return True
+            path[node] = False  
+            return False
+        for i in range(V):
+            if not visited[i]:
+                if dfs(i):
+                    return True
+        return False
+--
+(BFS)
+from collections import deque
+class Solution:
+    def isCyclic(self, V, edges):
+        adj = [[] for _ in range(V)]
+        indegree = [0] * V
+        for u, v in edges:
+            adj[u].append(v)
+            indegree[v] += 1
+        q = deque()
+        for i in range(V):
+            if indegree[i] == 0:
+                q.append(i)
+        count = 0  
+        while q:
+            node = q.popleft()
+            count += 1
+            for nei in adj[node]:
+                indegree[nei] -= 1
+                if indegree[nei] == 0:
+                    q.append(nei)
+        return count != V
+undirected: Undirected Graph Cycle | Practice | GeeksforGeeks (BFS)
+from collections import deque
+class Solution:
+    def isCycle(self, V, edges):
+        adj = [[] for _ in range(V)]
+        for u, v in edges:
+            adj[u].append(v)
+            adj[v].append(u)
+        visited = [False] * V
+        def bfs(start):
+            q = deque()
+            q.append((start, -1))  # (node, parent)
+            visited[start] = True
+            while q:
+                node, parent = q.popleft()
+                
+                for nei in adj[node]:
+                    if not visited[nei]:
+                        visited[nei] = True
+                        q.append((nei, node))
+                    elif nei != parent:
+                        return True 
+            return False
+        for i in range(V):
+            if not visited[i]:
+                if bfs(i):
+                    return True
+        return False
+--
+(DFS)
+class Solution:
+    def isCycle(self, V, edges):
+        adj = [[] for _ in range(V)]
+        for u, v in edges:
+            adj[u].append(v)
+            adj[v].append(u)
+        visited = [False] * V
+        def dfs(node, parent):
+            visited[node] = True
+            for nei in adj[node]:
+                if not visited[nei]:
+                    if dfs(nei, node):
+                        return True
+                elif nei != parent:
+                    return True  
+            return False
+        for i in range(V):
+            if not visited[i]:
+                if dfs(i, -1):
+                    return True
+        return False
+topological sort (BFS) –Khan’s algo: Topological Sort | Practice | GeeksforGeeks
+from collections import deque
+class Solution:
+    def topoSort(self, V, edges):
+        adj = [[] for _ in range(V)]
+        indegree = [0] * V
+        for u, v in edges:
+            adj[u].append(v)
+            indegree[v] += 1
+        q = deque()
+        for i in range(V):
+            if indegree[i] == 0:
+                q.append(i)
+        topo = []
+        while q:
+            node = q.popleft()
+            topo.append(node)
+            for nei in adj[node]:
+                indegree[nei] -= 1
+                if indegree[nei] == 0:
+                    q.append(nei)
+        return topo
+--
+(dfs)
+class Solution:
+    def topoSort(self, V, edges):
+        adj = [[] for _ in range(V)]
+        for u, v in edges:
+            adj[u].append(v)
+        visited = [False] * V
+        stack = []
+        def dfs(node):
+            visited[node] = True
+            for nei in adj[node]:
+                if not visited[nei]:
+                    dfs(nei)
+            stack.append(node)
+        for i in range(V):
+            if not visited[i]:
+                dfs(i)
+        return stack[::-1]
+
+Leetcode:802: Find Eventual Safe States - LeetCode
+class Solution:
+    def eventualSafeNodes(self, graph: List[List[int]]) -> List[int]:
+        n = len(graph)
+        reverse_graph = [[] for _ in range(n)]
+        outdegree = [0] * n
+        for u in range(n):
+            outdegree[u] = len(graph[u])
+            for v in graph[u]:
+                reverse_graph[v].append(u)
+        q = deque()
+        for i in range(n):
+            if outdegree[i] == 0:
+                q.append(i)
+        safe = [False] * n
+        while q:
+            node = q.popleft()
+            safe[node] = True
+            for prev in reverse_graph[node]:
+                outdegree[prev] -= 1
+                if outdegree[prev] == 0:
+                    q.append(prev)
+        result = []
+        for i in range(n):
+            if safe[i]:
+                result.append(i)
+        return result
+or
+class Solution:
+    def eventualSafeNodes(self, graph: List[List[int]]) -> List[int]:
+        n = len(graph)
+        state = [0] * n   # 0=unvisited, 1=visiting, 2=safe
+        def dfs(node):
+            if state[node] != 0:
+                return state[node] == 2
+            state[node] = 1  # visiting
+            for nei in graph[node]:
+                if state[nei] == 1 or not dfs(nei):
+                    return False
+            state[node] = 2  # safe
+            return True
+        res = []
+        for i in range(n):
+            if dfs(i):
+                res.append(i)
+        return res
+or 
+class Solution:
+    def eventualSafeNodes(self, graph: List[List[int]]) -> List[int]:
+        V = len(graph)
+        vis = [0] * V
+        pathVis = [0] * V
+        check = [0] * V
+        def dfsCheck(node):
+            vis[node] = 1
+            pathVis[node] = 1
+            check[node] = 0
+            for nei in graph[node]:
+                if vis[nei] == 0:
+                    if dfsCheck(nei):
+                        return True
+                elif pathVis[nei] == 1:
+                    return True
+            check[node] = 1
+            pathVis[node] = 0
+            return False
+        for i in range(V):
+            if vis[i] == 0:
+                dfsCheck(i)
+        safeNodes = []
+        for i in range(V):
+            if check[i] == 1:
+                safeNodes.append(i)
+        return safeNodes
+207: Course Schedule - LeetCode
+class Solution:
+    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:
+        graph = defaultdict(list)
+        indegree = [0] * numCourses
+        for course, prev in prerequisites:
+            graph[prev].append(course)
+            indegree[course] += 1
+        queue = deque([])
+        for i in range(numCourses):
+            if indegree[i] == 0:
+                queue.append(i)
+        finish = 0
+        while queue:
+            course = queue.popleft()
+            finish += 1
+            for nei in graph[course]:
+                indegree[nei] -=1
+                if indegree[nei] == 0:
+                    queue.append(nei)
+        return finish == numCourses
+210: Course Schedule II - LeetCode
+class Solution:
+    def findOrder(self, numCourses: int, prerequisites: List[List[int]]) -> List[int]:
+        graph=defaultdict(list)
+        indegree=[0]*numCourses
+        for course,dest in prerequisites:
+            graph[dest].append(course)
+            indegree[course]+=1
+        q=[]
+        for i in range(numCourses):
+            if indegree[i]==0:
+                q.append(i)
+        finish=[]
+        while q:
+            course=q.pop(0)
+            finish.append(course)
+            for nei in graph[course]:
+                indegree[nei]-=1
+                if indegree[nei]==0:
+                    q.append(nei)
+        if len(finish)==numCourses:
+            return finish
+        return []
+alien dict: Alien Dictionary | Practice | GeeksforGeeks
+class Solution:
+    def findOrder(self, words):
+        # Step 1: Initialize graph and indegree
+        adj = {}
+        indegree = {}
+        for word in words:
+            for c in word:
+                if c not in adj:
+                    adj[c] = []
+                if c not in indegree:
+                    indegree[c] = 0
+        # Step 2: Build graph
+        for i in range(len(words) - 1):
+            w1 = words[i]
+            w2 = words[i + 1]
+            minLen = min(len(w1), len(w2))
+            # Invalid case
+            if len(w1) > len(w2) and w1[:minLen] == w2[:minLen]:
+                return ""
+            for j in range(minLen):
+                if w1[j] != w2[j]:
+                    if w2[j] not in adj[w1[j]]:
+                        adj[w1[j]].append(w2[j])
+                        indegree[w2[j]] += 1
+                    break
+        # Step 3: Topological Sort (using list as queue)
+        queue = []
+        for c in indegree:
+            if indegree[c] == 0:
+                queue.append(c)
+        result = []
+        front = 0  # acts like queue pointer
+        while front < len(queue):
+            char = queue[front]
+            front += 1
+            result.append(char)
+            for nei in adj[char]:
+                indegree[nei] -= 1
+                if indegree[nei] == 0:
+                    queue.append(nei)
+        # Step 4: Check cycle
+        if len(result) != len(indegree):
+            return ""
+        return "".join(result)
+shortest path in dag: Shortest path in Directed Acyclic Graph | Practice | GeeksforGeeks
+class Solution:
+    def shortestPath(self, V: int, E: int, edges: List[List[int]]) -> List[int]:
+        # Step 1: Build adjacency list
+        adj = [[] for _ in range(V)]
+        for u, v, w in edges:
+            adj[u].append((v, w))
+        # Step 2: Topological sort (DFS)
+        visited = [False] * V
+        stack = []
+        def dfs(node):
+            visited[node] = True
+            for nei, wt in adj[node]:
+                if not visited[nei]:
+                    dfs(nei)
+            stack.append(node)
+        for i in range(V):
+            if not visited[i]:
+                dfs(i)
+        # Step 3: Distance array
+        dist = [float('inf')] * V
+        dist[0] = 0   # source is 0
+        # Step 4: Relax edges in topo order
+        while stack:
+            node = stack.pop() 
+            if dist[node] != float('inf'):
+                for nei, wt in adj[node]:
+                    if dist[node] + wt < dist[nei]:
+                        dist[nei] = dist[node] + wt
+        # Step 5: Replace unreachable with -1
+        for i in range(V):
+            if dist[i] == float('inf'):
+                dist[i] = -1
+        return dist
+Shortest Path in Undirected Graph: Shortest Path in Undirected Graph | Practice | GeeksforGeeks
+class Solution:
+    def shortestPath(self, V, edges, src):
+        # Step 1: Build adjacency list
+        adj = [[] for _ in range(V)]
+        for u, v in edges:
+            adj[u].append(v)
+            adj[v].append(u)   # remove if directed
+        # Step 2: Distance array
+        dist = [-1] * V
+        dist[src] = 0
+        # Step 3: BFS
+        queue = [src]
+        front = 0
+        while front < len(queue):
+            node = queue[front]
+            front += 1            
+            for nei in adj[node]:
+                if dist[nei] == -1:
+                    dist[nei] = dist[node] + 1
+                    queue.append(nei)
+        return dist
+127: Word Ladder - LeetCode
+class Solution:
+    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:
+        wordSet = set(wordList)
+        if endWord not in wordSet:
+            return 0
+        queue = [(beginWord, 1)]
+        while queue:
+            word, steps = queue.pop(0)   # simulate queue
+            if word == endWord:
+                return steps
+            for i in range(len(word)):
+                for ch in 'abcdefghijklmnopqrstuvwxyz':
+                    new_word = word[:i] + ch + word[i+1:]
+                    if new_word in wordSet:
+                        queue.append((new_word, steps + 1))
+                        wordSet.remove(new_word)
+        return 0
+126: Word Ladder II - LeetCode
+class Solution:
+    def findLadders(self, beginWord: str, endWord: str, wordList: List[str]) -> List[List[str]]:
+        wordSet = set(wordList)
+        if endWord not in wordSet:
+            return []
+        # parent mapping (normal dict instead of defaultdict)
+        parents = {}
+        level = set([beginWord])
+        found = False
+        # BFS
+        while level and not found:
+            next_level = set()
+            # remove current level words from wordSet
+            for word in level:
+                if word in wordSet:
+                    wordSet.remove(word)
+            for word in level:
+                for i in range(len(word)):
+                    for ch in 'abcdefghijklmnopqrstuvwxyz':
+                        new_word = word[:i] + ch + word[i+1:]
+                        if new_word in wordSet:
+                            if new_word not in parents:
+                                parents[new_word] = []
+                            parents[new_word].append(word)
+                            next_level.add(new_word)
+                            if new_word == endWord:
+                                found = True
+            level = next_level
+        # DFS (backtracking)
+        res = []
+        def dfs(word, path):
+            if word == beginWord:
+                res.append(path[::-1])
+                return
+            if word not in parents:
+                return
+            for p in parents[word]:
+                dfs(p, path + [p])
+        if found:
+            dfs(endWord, [endWord])
+        return res
+dijskstra algo: Dijkstra Algorithm | Practice | GeeksforGeeks
+import heapq
+class Solution:
+    def dijkstra(self, V, edges, src):
+        adj = [[] for _ in range(V)]
+        for u, v, w in edges:
+            adj[u].append((v, w))
+            adj[v].append((u, w))   # remove this if graph is directed
+        dist = [float('inf')] * V
+        dist[src] = 0
+        pq = [(0, src)]
+        while pq:
+            d, node = heapq.heappop(pq)
+            if d > dist[node]:
+                continue
+            for nei, wt in adj[node]:
+                if dist[node] + wt < dist[nei]:
+                    dist[nei] = dist[node] + wt
+                    heapq.heappush(pq, (dist[nei], nei))
+        return dist
+1091: Shortest Path in Binary Matrix - LeetCode
+class Solution:
+    def shortestPathBinaryMatrix(self, grid: List[List[int]]) -> int:
+        n = len(grid)        
+        if grid[0][0] == 1 or grid[n-1][n-1] == 1:
+            return -1
+        directions = [
+            (1,0), (-1,0), (0,1), (0,-1),
+            (1,1), (1,-1), (-1,1), (-1,-1)
+        ]
+        q = deque()
+        q.append((0, 0, 1)) 
+        grid[0][0] = 1
+        while q:
+            r, c, dist = q.popleft()
+            if r == n - 1 and c == n - 1:
+                return dist
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:
+                    q.append((nr, nc, dist + 1))
+                    grid[nr][nc] = 1   
+        return -1
+1631: Path With Minimum Effort - LeetCode
+class Solution:
+    def minimumEffortPath(self, heights: List[List[int]]) -> int:
+        n, m = len(heights), len(heights[0])        
+        dist = [[float('inf')] * m for _ in range(n)]
+        dist[0][0] = 0
+        pq = [(0, 0, 0)]
+        directions = [(1,0), (-1,0), (0,1), (0,-1)]
+        while pq:
+            effort, r, c = heapq.heappop(pq)
+            if r == n - 1 and c == m - 1:
+                return effort
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < n and 0 <= nc < m:
+                    new_effort = max(effort, abs(heights[r][c] - heights[nr][nc]))
+                    if new_effort < dist[nr][nc]:
+                        dist[nr][nc] = new_effort
+                        heapq.heappush(pq, (new_effort, nr, nc))
+        return 0
+743: Network Delay Time - LeetCode
+class Solution:
+    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:
+        adj = [[] for _ in range(n + 1)]
+        for u, v, w in times:
+            adj[u].append((v, w))
+        dist = [float('inf')] * (n + 1)
+        dist[k] = 0
+        pq = [(0, k)]
+        while pq:
+            time, node = heapq.heappop(pq)
+            if time > dist[node]:
+                continue
+            for nei, wt in adj[node]:
+                if time + wt < dist[nei]:
+                    dist[nei] = time + wt
+                    heapq.heappush(pq, (dist[nei], nei))
+        max_time = max(dist[1:])  
+        return max_time if max_time != float('inf') else -1
+787: Cheapest Flights Within K Stops - LeetCode
+class Solution:
+    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:
+        adj = [[] for _ in range(n)]
+        for u, v, w in flights:
+            adj[u].append((v, w))
+        dist = [float('inf')] * n
+        dist[src] = 0
+        q = deque([(src, 0, 0)])
+        while q:
+            node, cost, stops = q.popleft()
+            if stops > k:
+                continue
+            for nei, price in adj[node]:
+                new_cost = cost + price
+                if new_cost < dist[nei]:
+                    dist[nei] = new_cost
+                    q.append((nei, new_cost, stops + 1))
+        return -1 if dist[dst] == float('inf') else dist[dst]
+1976: Number of Ways to Arrive at Destination - LeetCode
+class Solution:
+    def countPaths(self, n: int, roads: List[List[int]]) -> int:
+        MOD = 10**9 + 7
+        adj = [[] for _ in range(n)]
+        for u, v, w in roads:
+            adj[u].append((v, w))
+            adj[v].append((u, w))  
+        dist = [float('inf')] * n
+        ways = [0] * n     
+        dist[0] = 0
+        ways[0] = 1
+        pq = [(0, 0)]  
+        while pq:
+            d, node = heapq.heappop(pq)
+            if d > dist[node]:
+                continue
+            for nei, wt in adj[node]:
+                new_dist = d + wt
+                if new_dist < dist[nei]:
+                    dist[nei] = new_dist
+                    ways[nei] = ways[node]
+                    heapq.heappush(pq, (new_dist, nei))
+                elif new_dist == dist[nei]:
+                    ways[nei] = (ways[nei] + ways[node]) % MOD
+        return ways[n - 1] % MOD
+Bellman-Ford Algorithm: Bellman-Ford | Practice | GeeksforGeeks
+class Solution:
+    def bellmanFord(self, V, edges, src):
+        dist = [float('inf')] * V
+        dist[src] = 0
+        for _ in range(V - 1):
+            for u, v, w in edges:
+                if dist[u] != float('inf') and dist[u] + w < dist[v]:
+                    dist[v] = dist[u] + w
+        for u, v, w in edges:
+            if dist[u] != float('inf') and dist[u] + w < dist[v]:
+                return [-1]
+        for i in range(V):
+            if dist[i] == float('inf'):
+                dist[i] = 10**8
+        return dist
+Floyd: Floyd Warshall | Practice | GeeksforGeeks
+class Solution:
+    def floydWarshall(self, dist):
+        V = len(dist)
+        INF = 10**8
+        for i in range(V):
+            for j in range(V):
+                if dist[i][j] == INF:
+                    dist[i][j] = float('inf')
+        for via in range(V):
+            for i in range(V):
+                for j in range(V):
+                    if dist[i][via] != float('inf') and dist[via][j] != float('inf'):
+                        if dist[i][via] + dist[via][j] < dist[i][j]:
+                            dist[i][j] = dist[i][via] + dist[via][j]
+        for i in range(V):
+            for j in range(V):
+                if dist[i][j] == float('inf'):
+                    dist[i][j] = INF
+1334: Find the City With the Smallest Number of Neighbors at a Threshold Distance - LeetCode
+class Solution:
+    def findTheCity(self, n: int, edges: List[List[int]], distanceThreshold: int) -> int:
+        dist = [[float('inf')] * n for _ in range(n)]
+        for i in range(n):
+            dist[i][i] = 0
+        for u, v, w in edges:
+            dist[u][v] = w
+            dist[v][u] = w   
+        for via in range(n):
+            for i in range(n):
+                for j in range(n):
+                    if dist[i][via] + dist[via][j] < dist[i][j]:
+                        dist[i][j] = dist[i][via] + dist[via][j]
+        min_count = float('inf')
+        city = -1
+        for i in range(n):
+            count = 0
+            for j in range(n):
+                if dist[i][j] <= distanceThreshold:
+                    count += 1
+            if count <= min_count:
+                min_count = count
+                city = i        
+        return city
+disjoint: Disjoint set (Union-Find) | Practice | GeeksforGeeks
+def find(par, x):
+    if par[par[x - 1] -1] == par[x -1]:  
+        return par[x - 1]  
+    else:
+        return find(par, par[x - 1])  
+def unionSet(par, x, z):
+    par[find(par, x) - 1] = find(par,z)  
+or
+# function should return parent of x
+def find(par, x):
+    if par[x-1] != x:                     # check root
+        par[x-1] = find(par, par[x-1])    # path compression
+    return par[x-1]
+# function shouldn't return or print anything
+def unionSet(par, x, z):
+    rootX = find(par, x)
+    rootZ = find(par, z)
+    
+    if rootX != rootZ:
+        par[rootX-1] = rootZ
+----------------
+MST Prims: Minimum Spanning Tree | Practice | GeeksforGeeks
+import heapq
+class Solution:
+    def spanningTree(self, V, edges):
+        adj = [[] for _ in range(V)]
+        for u, v, w in edges:
+            adj[u].append((v, w))
+            adj[v].append((u, w)) 
+        pq = [(0, 0)]  
+        visited = [False] * V
+        total_weight = 0
+        while pq:
+            wt, node = heapq.heappop(pq)
+            if visited[node]:
+                continue
+            visited[node] = True
+            total_weight += wt
+            for nei, w in adj[node]:
+                if not visited[nei]:
+                    heapq.heappush(pq, (w, nei))
+        return total_weight
+kushkals: Minimum Spanning Tree | Practice | GeeksforGeeks
+class Solution:
+    def spanningTree(self, V, edges):
+        parent = [i for i in range(V)]
+        def find(x):
+            if parent[x] != x:
+                parent[x] = find(parent[x])
+            return parent[x]
+        def union(x, y):
+            px, py = find(x), find(y)
+            if px != py:
+                parent[px] = py
+                return True
+            return False
+        edges.sort(key=lambda x: x[2])
+        total_weight = 0
+        for u, v, w in edges:
+            if union(u, v):   
+                total_weight += w
+        return total_weight
+208: Implement Trie (Prefix Tree) - LeetCode
+class Trie:
+    def __init__(self):
+        self.root = {}
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node:
+                node[ch] = {}
+            node = node[ch]
+        node['#'] = True   # end of word marker
+    def search(self, word: str) -> bool:
+        node = self.root
+        for ch in word:
+            if ch not in node:
+                return False
+            node = node[ch]
+        return '#' in node
+    def startsWith(self, prefix: str) -> bool:
+        node = self.root
+        for ch in prefix:
+            if ch not in node:
+                return False
+            node = node[ch]
+        return True
+212: Word Search II - LeetCode
+class Solution:
+    def findWords(self, board, words):
+        # Step 1: Build Trie
+        trie = {}
+        for word in words:
+            node = trie
+            for ch in word:
+                if ch not in node:
+                    node[ch] = {}
+                node = node[ch]
+            node["$"] = word   # mark end of word
+        rows, cols = len(board), len(board[0])
+        res = []
+        # Step 2: DFS
+        def dfs(r, c, node):
+            ch = board[r][c]
+            if ch not in node:
+                return
+            next_node = node[ch]
+            # Found a word
+            if "$" in next_node:
+                res.append(next_node["$"])
+                del next_node["$"]   # avoid duplicates
+            board[r][c] = "#"  # mark visited
+            for dr, dc in [(0,1),(1,0),(0,-1),(-1,0)]:
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] != "#":
+                    dfs(nr, nc, next_node)
+            board[r][c] = ch  # backtrack
+            # optimization: remove empty node
+            if not next_node:
+                del node[ch]
+        # Step 3: Start DFS from every cell
+        for i in range(rows):
+            for j in range(cols):
+                dfs(i, j, trie)
+        return res
+211: Design Add and Search Words Data Structure - LeetCode
+class WordDictionary:
+    def __init__(self):
+        self.trie = {}
+    def addWord(self, word: str) -> None:
+        node = self.trie
+        for ch in word:
+            if ch not in node:
+                node[ch] = {}
+            node = node[ch]
+        node["$"] = True   # end of word
+    def search(self, word: str) -> bool:
+        def dfs(i, node):
+            for j in range(i, len(word)):
+                ch = word[j]
+                if ch == ".":
+                    for child in node:
+                        if child != "$" and dfs(j + 1, node[child]):
+                            return True
+                    return False
+                if ch not in node:
+                    return False
+                node = node[ch]
+            return "$" in node
+        return dfs(0, self.trie)
+class Solution: Longest Valid Word with All Prefixes | Practice | GeeksforGeeks
+    def longestValidWord(self, words):
+        trie = {}
+        for word in words:
+            node = trie
+            for ch in word:
+                if ch not in node:
+                    node[ch] = {}
+                node = node[ch]
+            node["$"] = True
+        res = ""
+        def dfs(node, path):
+            nonlocal res
+            if len(path) > len(res) or (len(path) == len(res) and path < res):
+                res = path
+            for ch in sorted(node.keys()):
+                if ch != "$" and "$" in node[ch]:  
+                    dfs(node[ch], path + ch)
+        dfs(trie, "")
+        return res
+322: Coin Change - LeetCode
+class Solution:
+    def coinChange(self, coins: List[int], amount: int) -> int:
+        dp=[amount+1]*(amount+1)
+        dp[0]=0
+        for i in coins:
+            for j in range(i,amount+1):
+                dp[j]=min(dp[j],dp[j-i]+1)
+        if dp[amount]!=(amount+1):
+            return dp[amount]
+        else:
+            return -1
+518: Coin Change II - LeetCode
+class Solution:
+    def change(self, amount: int, coins: List[int]) -> int:
+        dp = [0] * (amount + 1)
+        dp[0] = 1   
+        for coin in coins:            
+            for i in range(coin, amount + 1):
+                dp[i] += dp[i - coin]
+        return dp[amount]
+746: Min Cost Climbing Stairs - LeetCode
+Recursive:----it raise tle error(only learning purpose)
+class Solution:
+    def minCostClimbingStairs(self, cost):
+        n = len(cost)
+        def solve(i):
+            if i == 0 or i == 1:
+                return cost[i]
+            return cost[i] + min(solve(i-1), solve(i-2))
+        return min(solve(n-1), solve(n-2))
+--
+Memo:
+class Solution:
+    def minCostClimbingStairs(self, cost):
+        n = len(cost)
+        dp = [-1] * n
+        def solve(i):
+            if i == 0 or i == 1:
+                return cost[i]
+            if dp[i] != -1:
+                return dp[i]
+            dp[i] = cost[i] + min(solve(i-1), solve(i-2))
+            return dp[i]
+        return min(solve(n-1), solve(n-2))
+--
+Tab:
+class Solution:
+    def minCostClimbingStairs(self, cost):
+        n = len(cost)
+        dp = [0] * n
+        dp[0] = cost[0]
+        dp[1] = cost[1]
+        for i in range(2, n):
+            dp[i] = cost[i] + min(dp[i-1], dp[i-2])
+        return min(dp[n-1], dp[n-2])
+--
+Space:
+class Solution:
+    def minCostClimbingStairs(self, cost):
+        prev2 = cost[0]
+        prev1 = cost[1]
+        for i in range(2, len(cost)):
+            curr = cost[i] + min(prev1, prev2)
+            prev2 = prev1
+            prev1 = curr
+        return min(prev1, prev2)
+213: House Robber II - LeetCode
+class Solution:
+    def rob(self, nums):
+        if len(nums) == 1:
+            return nums[0]
+        def rob1(arr):
+            prev2 = 0
+            prev1 = 0
+            for num in arr:
+                curr = max(prev1, num + prev2)
+                prev2 = prev1
+                prev1 = curr
+            return prev1
+        return max(
+            rob1(nums[:-1]), 
+            rob1(nums[1:])   
+        )
+--
+class Solution:
+    def rob(self, nums: List[int]) -> int:
+        numsLength = len(nums)
+        if numsLength == 1:
+            return nums[0]
+        # Setup memoization
+        memo1 = [0] * numsLength
+        # Rob house 1
+        memo1[0] = nums[0]
+        memo1[1] = max(nums[0], nums[1])
+        # DP
+        for i in range(2, numsLength - 1):
+            memo1[i] = max(memo1[i - 1], memo1[i - 2] + nums[i])
+        # Rob house n - 1
+        memo2 = [0] * numsLength
+        memo2[0] = 0
+        memo2[1] = nums[1]
+        # DP
+        for i in range(2, numsLength):
+            memo2[i] = max(memo2[i - 1], memo2[i - 2] + nums[i])
+        return max(memo1[numsLength - 2], memo2[numsLength - 1])
+494: Target Sum - LeetCode
+class Solution:
+    def findTargetSumWays(self, nums: List[int], target: int) -> int:
+        total=sum(nums)
+        if (total+target)%2!=0 or abs(target)>total:
+            return 0
+        s=(total+target)//2
+        dp=[0]*(s+1)
+        dp[0]=1
+        for num in nums:
+            for j in range(s,num-1,-1):
+                dp[j]+=dp[j-num]
+        return dp[s]
+1143: Longest Common Subsequence - LeetCode
+class Solution:
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        m,n=len(text1),len(text2)
+        dp=[[0]*(n+1) for _ in range(m+1)]
+        for i in range(1,m+1):
+            for j in range(1,n+1):
+                if text1[i-1]==text2[j-1]:
+                    dp[i][j]=1+dp[i-1][j-1]
+                else:
+                    dp[i][j]=max(dp[i-1][j],dp[i][j-1])
+        return dp[m][n]
+300: Longest Increasing Subsequence - LeetCode
+class Solution:
+    def lengthOfLIS(self, nums):
+        n = len(nums)
+        dp = [1] * n
+        for i in range(n):
+            for j in range(i):
+                if nums[i] > nums[j]:
+                    dp[i] = max(dp[i], 1 + dp[j])
+        return max(dp)
+or:
+class Solution:
+    def lengthOfLIS(self, nums):
+        lis = []
+        for num in nums:
+            pos = bisect.bisect_left(lis, num)
+            if pos == len(lis):
+                lis.append(num)
+            else:
+                lis[pos] = num
+        return len(lis)
+516: Longest Palindromic Subsequence - LeetCode
+class Solution:
+    def longestPalindromeSubseq(self, s: str) -> int:
+        t = s[::-1]
+        n = len(s)
+        dp = [[0]*(n+1) for _ in range(n+1)]
+        for i in range(1, n+1):
+            for j in range(1, n+1):
+                if s[i-1] == t[j-1]:
+                    dp[i][j] = 1 + dp[i-1][j-1]
+                else:
+                    dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+        return dp[n][n]
+or
+class Solution:
+    def longestPalindromeSubseq(self, s: str) -> int:
+        t = s[::-1]
+        n = len(s)
+        prev = [0]*(n+1)
+        for i in range(1, n+1):
+            curr = [0]*(n+1)
+            for j in range(1, n+1):
+                if s[i-1] == t[j-1]:
+                    curr[j] = 1 + prev[j-1]
+                else:
+                    curr[j] = max(prev[j], curr[j-1])
+            prev = curr
+        return prev[n]
